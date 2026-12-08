@@ -1,5 +1,6 @@
 .DS_Store
 *.apk
 DS audio.app/
+DS audio Lion.app/
 .build/
 *.xcodeproj/xcuserdata/
