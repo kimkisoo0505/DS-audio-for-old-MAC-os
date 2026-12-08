@@ -432,12 +432,22 @@ final class MainWindowController: NSWindowController {
         lyricsTextView.isVerticallyResizable = true
         lyricsTextView.isHorizontallyResizable = false
         lyricsTextView.autoresizingMask = [.width]
-        lyricsTextView.textContainer?.containerSize = NSSize(width: 310, height: CGFloat.greatestFiniteMagnitude)
+        lyricsTextView.textContainer?.containerSize = NSSize(width: 300, height: CGFloat.greatestFiniteMagnitude)
         lyricsTextView.textContainer?.widthTracksTextView = true
+        lyricsTextView.textContainer?.lineFragmentPadding = 4
         lyricsTextView.font = NSFont.systemFont(ofSize: 14)
-        lyricsTextView.textContainerInset = NSSize(width: 14, height: 14)
+        lyricsTextView.textContainerInset = NSSize(width: 12, height: 14)
         lyricsTextView.string = "재생 중인 곡이 없습니다."
         lyricsScrollView.documentView = lyricsTextView
+
+        lyricsScrollView.contentView.postsBoundsChangedNotifications = false
+        lyricsScrollView.contentView.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(lyricsClipFrameChanged),
+            name: NSView.frameDidChangeNotification,
+            object: lyricsScrollView.contentView
+        )
 
         lyricsContainer.addSubview(lyricsHeader)
         lyricsContainer.addSubview(lyricsScrollView)
@@ -1091,9 +1101,23 @@ final class MainWindowController: NSWindowController {
 
     @objc private func toggleDrawer() {
         isDrawerOpen.toggle()
-        NSAnimationContext.runAnimationGroup { ctx in
+        NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.2
             rightDrawerWidthConstraint.animator().constant = isDrawerOpen ? 330 : 0
+        }, completionHandler: { [weak self] in
+            self?.syncLyricsTextWidth()
+        })
+    }
+
+    @objc private func lyricsClipFrameChanged() {
+        syncLyricsTextWidth()
+    }
+
+    private func syncLyricsTextWidth() {
+        let w = max(100, lyricsScrollView.contentSize.width)
+        if abs(lyricsTextView.frame.width - w) > 1 {
+            lyricsTextView.setFrameSize(NSSize(width: w, height: max(lyricsTextView.frame.height, lyricsScrollView.contentSize.height)))
+            lyricsTextView.textContainer?.containerSize = NSSize(width: w, height: CGFloat.greatestFiniteMagnitude)
         }
     }
 
