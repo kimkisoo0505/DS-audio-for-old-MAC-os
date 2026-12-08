@@ -1,0 +1,5 @@
+.DS_Store
+*.apk
+DS audio.app/
+.build/
+*.xcodeproj/xcuserdata/
